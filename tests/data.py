@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from homeassistant.util import dt as dt_util
 
@@ -102,7 +102,7 @@ def apps_usage(now: datetime | None = None) -> dict:
             _session("com.mojang.minecraftpe", 1860, PHONE, now),
             _session("com.mojang.minecraftpe", 600, TABLET, now),
             _session("com.duolingo", 1020, None, now),  # no device: the only device of the app
-            _session("com.google.android.youtube", 3600, PHONE, now.replace(day=max(1, now.day - 1))),
+            _session("com.google.android.youtube", 3600, PHONE, now - timedelta(days=1)),
         ],
     }
 
