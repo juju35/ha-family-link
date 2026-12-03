@@ -1,5 +1,6 @@
 # ha-family-link
 
+<!-- ha-marketplace:exclude-start -->
 [![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![HACS Validation](https://github.com/juju35/ha-family-link/actions/workflows/hacs.yml/badge.svg)](https://github.com/juju35/ha-family-link/actions/workflows/hacs.yml)
 [![Validate](https://github.com/juju35/ha-family-link/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-family-link/actions/workflows/validate.yml)
@@ -7,6 +8,7 @@
 [![Release](https://img.shields.io/github/v/release/juju35/ha-family-link)](https://github.com/juju35/ha-family-link/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-family-link/blob/main/LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
+<!-- ha-marketplace:exclude-end -->
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/juju35/ha-family-link/main/custom_components/family_link/brand/icon.png" alt="Family Link" width="96">
@@ -57,6 +59,7 @@ Home Assistant integration for **Google Family Link**: your children's **screen 
 - A computer with a browser to export the cookies once (Chrome, Edge or Firefox)
 - For the emergency message: the Home Assistant app on the child's phone (optional)
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Via the Marketplace (recommended)
@@ -79,6 +82,7 @@ The cards are **part of the integration**: at startup they are added to the dash
 ### Manual
 
 Copy `custom_components/family_link/` to `/config/custom_components/family_link/`, then restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
