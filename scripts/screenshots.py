@@ -11,6 +11,7 @@ import asyncio
 import io
 import json
 import subprocess
+import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -191,6 +192,22 @@ GIFS = {
 }
 GIF_FRAMES = 28
 GIF_STEP_MS = 110
+# Every animation of the page (the document and each shadow root, recursively; a root's getAnimations() includes its
+# ::before/::after), paused and set to t ms: entrance animations play out frame by frame, looping ones sit at t.
+# Resolves once two frames have gone by, so the screenshot that follows shows the stepped state and not a frame
+# painted before it.
+STEP_ANIMATIONS = """async (t) => {
+  await document.fonts.ready;
+  const all = [];
+  const walk = (root) => {
+    all.push(...root.getAnimations());
+    for (const el of root.querySelectorAll('*')) if (el.shadowRoot) walk(el.shadowRoot);
+  };
+  walk(document);
+  for (const a of all) { a.pause(); a.currentTime = t; }
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  return all.length;
+}"""
 
 THEMES = {
     "dark": {
@@ -256,14 +273,38 @@ def save_png(image: Image.Image, path: Path) -> bool:
     return True
 
 
-def save_gif(frames: list[Image.Image], path: Path) -> bool:
-    palette = [frame.convert("RGB").quantize(colors=256, method=Image.Quantize.MEDIANCUT) for frame in frames]
-    tmp = path.with_suffix(".tmp.gif")
-    palette[0].save(tmp, save_all=True, append_images=palette[1:], duration=GIF_STEP_MS, loop=0, optimize=True)
+def save_gif(frame_dir: str, path: Path) -> bool:
+    """Encode frame_dir/f000.png… with ffmpeg. Deterministic: the palette comes from the frames alone, the dithering is
+    ordered (Bayer), on one thread, so the same frames always give the same file; written only when it changed."""
+    tmp = Path(frame_dir) / "out.gif"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-filter_threads",
+            "1",
+            "-framerate",
+            f"1000/{GIF_STEP_MS}",
+            "-i",
+            f"{frame_dir}/f%03d.png",
+            "-vf",
+            # Captured at the page's 2x like the stills, halved here: a capture at css scale makes Chromium raster
+            # the page again at 1x for that one shot, which came out a little different from run to run.
+            "scale=iw/2:ih/2:flags=lanczos,split[a][b];[a]palettegen=max_colors=256[p];[b][p]paletteuse=dither=bayer:bayer_scale=4",
+            "-threads",
+            "1",
+            "-bitexact",
+            "-loop",
+            "0",
+            str(tmp),
+        ],
+        check=True,
+    )
     if path.exists() and path.read_bytes() == tmp.read_bytes():
-        tmp.unlink()
         return False
-    tmp.replace(path)
+    path.write_bytes(tmp.read_bytes())
     return True
 
 
@@ -294,9 +335,13 @@ async def main() -> None:
                     "config": json.dumps(config),
                 }
                 html = html.replace("__CARD_JS__", js.replace("</script>", "<\\/script>"))
-                page = await browser.new_page(device_scale_factor=2, viewport={"width": 900, "height": 1400})
+                page = await browser.new_page(
+                    device_scale_factor=2, viewport={"width": 900, "height": 1400}, timezone_id="UTC"
+                )
+                # Date.now() and new Date() frozen at NOW from the first script on: ages, countdowns and the location
+                # history window never move (timers still run, re-rendering the same thing).
+                await page.clock.set_fixed_time(NOW)
                 await page.set_content(html)
-                await page.evaluate(f"Date.now = () => {int(NOW.timestamp() * 1000)}")
                 await page.evaluate("window.__card._render()")
                 if popup == "emergency":
                     await page.evaluate(
@@ -307,16 +352,19 @@ async def main() -> None:
                 elif popup == "zoom":
                     await page.locator("#wrap .zoom").click()
                     await page.mouse.move(0, 0)
+                await page.wait_for_timeout(300)  # async content (location history) rendered
                 card = await page.query_selector("#wrap")
                 suffix = "" if theme == "light" else "-dark"
                 if name in GIFS:
-                    frames = []
-                    for _ in range(GIF_FRAMES):
-                        frames.append(Image.open(io.BytesIO(await card.screenshot(scale="css"))))
-                        await page.wait_for_timeout(GIF_STEP_MS)
-                    if save_gif(frames, out / f"{GIFS[name]}{suffix}.gif"):
-                        print(f"{GIFS[name]}{suffix}.gif")
-                await page.wait_for_timeout(2600)  # entrance animations done
+                    # Stepped, not recorded in real time: frame i shows every animation at i * GIF_STEP_MS.
+                    with tempfile.TemporaryDirectory() as frame_dir:
+                        for i in range(GIF_FRAMES):
+                            if not await page.evaluate(STEP_ANIMATIONS, i * GIF_STEP_MS):
+                                raise SystemExit(f"{GIFS[name]}{suffix}.gif: no animation to step")
+                            await card.screenshot(path=f"{frame_dir}/f{i:03d}.png")
+                        if save_gif(frame_dir, out / f"{GIFS[name]}{suffix}.gif"):
+                            print(f"{GIFS[name]}{suffix}.gif")
+                await page.evaluate(STEP_ANIMATIONS, 2600)  # entrance animations done, loops at a fixed point
                 image = Image.open(io.BytesIO(await card.screenshot()))
                 await page.close()
                 if save_png(image, out / f"{name}{suffix}.png"):
