@@ -194,7 +194,10 @@ GIF_FRAMES = 28
 GIF_STEP_MS = 110
 # Every animation of the page (the document and each shadow root, recursively; a root's getAnimations() includes its
 # ::before/::after), paused and set to t ms: entrance animations play out frame by frame, looping ones sit at t.
-STEP_ANIMATIONS = """(t) => {
+# Resolves once two frames have gone by, so the screenshot that follows shows the stepped state and not a frame
+# painted before it.
+STEP_ANIMATIONS = """async (t) => {
+  await document.fonts.ready;
   const all = [];
   const walk = (root) => {
     all.push(...root.getAnimations());
@@ -202,6 +205,7 @@ STEP_ANIMATIONS = """(t) => {
   };
   walk(document);
   for (const a of all) { a.pause(); a.currentTime = t; }
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   return all.length;
 }"""
 
