@@ -290,7 +290,9 @@ def save_gif(frame_dir: str, path: Path) -> bool:
             "-i",
             f"{frame_dir}/f%03d.png",
             "-vf",
-            "split[a][b];[a]palettegen=max_colors=256[p];[b][p]paletteuse=dither=bayer:bayer_scale=4",
+            # Captured at the page's 2x like the stills, halved here: a capture at css scale makes Chromium raster
+            # the page again at 1x for that one shot, which came out a little different from run to run.
+            "scale=iw/2:ih/2:flags=lanczos,split[a][b];[a]palettegen=max_colors=256[p];[b][p]paletteuse=dither=bayer:bayer_scale=4",
             "-threads",
             "1",
             "-bitexact",
@@ -359,7 +361,7 @@ async def main() -> None:
                         for i in range(GIF_FRAMES):
                             if not await page.evaluate(STEP_ANIMATIONS, i * GIF_STEP_MS):
                                 raise SystemExit(f"{GIFS[name]}{suffix}.gif: no animation to step")
-                            await card.screenshot(path=f"{frame_dir}/f{i:03d}.png", scale="css")
+                            await card.screenshot(path=f"{frame_dir}/f{i:03d}.png")
                         if save_gif(frame_dir, out / f"{GIFS[name]}{suffix}.gif"):
                             print(f"{GIFS[name]}{suffix}.gif")
                 await page.evaluate(STEP_ANIMATIONS, 2600)  # entrance animations done, loops at a fixed point
