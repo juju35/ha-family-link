@@ -15,7 +15,7 @@ import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from PIL import Image, ImageChops
+from PIL import Image
 from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -260,14 +260,19 @@ window.__card = el;
 </script></body></html>"""
 
 
+def same_pixels(a: Image.Image, b: Image.Image) -> bool:
+    """True when both images have the same size and every channel (R, G, B and alpha) of every pixel is equal.
+
+    Not `ImageChops.difference(...).getbbox()`: on an RGBA image, getbbox() only looks at the alpha channel by
+    default (Pillow >= 11), so two opaque captures of different colours would count as the same."""
+    return a.size == b.size and a.convert("RGBA").tobytes() == b.convert("RGBA").tobytes()
+
+
 def save_png(image: Image.Image, path: Path) -> bool:
     """Write only when the pixels changed, so an identical render never makes a commit."""
     if path.exists():
         with Image.open(path) as old:
-            if (
-                old.size == image.size
-                and ImageChops.difference(old.convert("RGBA"), image.convert("RGBA")).getbbox() is None
-            ):
+            if same_pixels(old, image):
                 return False
     image.save(path, optimize=True)
     return True

@@ -55,7 +55,7 @@ jobs:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
       # The workspace is owned by another user than the container's root: let git work in it (commit step).
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      # Pillow compares the decoded pixels, so an identical render never rewrites (and commits) a screenshot.
+      # Pillow compares the decoded pixels (every channel), so an identical render never rewrites (and commits) a screenshot.
       - run: pip install playwright==1.64.1 pillow==11.3.0
       # Download the browser binary (no apt here) separately from its system libraries, so the apt work all sits in
       # the one time-boxed, retried step below and a hung mirror can never stall an unguarded install. The download
@@ -87,6 +87,9 @@ jobs:
       # The frontend files are assembled from their ES modules in src/ (build output, not committed).
       - name: Build the frontend
         uses: ./.github/actions/build-frontend
+      # The comparator that decides whether a capture is rewritten must see every channel, not only alpha.
+      - name: Test the screenshot comparator
+        run: python -m unittest discover -s scripts -p "test_*.py" -v
       - name: Render screenshots
         run: |
           set -o pipefail
