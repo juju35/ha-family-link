@@ -277,7 +277,9 @@ async def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     js = CARD.read_text(encoding="utf-8")
     async with async_playwright() as pw:
-        browser = await pw.chromium.launch(executable_path=args.chrome) if args.chrome else await pw.chromium.launch()
+        # --disable-partial-raster: a repaint redraws whole tiles. With partial raster, only the changed area of a tile
+        # is redrawn over its previous content, so anti-aliased edges depended on the frames drawn before (CI timing).
+        browser = await pw.chromium.launch(executable_path=args.chrome or None, args=["--disable-partial-raster"])
         for name, (tag, config, state, popup) in SCENES.items():
             if args.only and args.only != name:
                 continue
