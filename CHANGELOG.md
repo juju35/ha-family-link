@@ -4,6 +4,8 @@
 
 ### Fixes
 - No more deprecation warnings on Home Assistant 2026.12 (#33). The location tracker no longer overrides the deprecated `battery_level` property (unsupported from 2027.7): the battery stays available as the `battery_level` attribute of the tracker and as the child's battery sensor. The phone and tablet devices are described without dict access to `DeviceInfo`, a dataclass since 2026.12 (unsupported from 2027.12); older Home Assistant versions keep working.
+- The cards switch to their language even when Home Assistant builds them before attaching them to the page (masonry view, cached view, cold start of the mobile app): every card configured so far is redrawn once the language file is in, attached or not. A language file that fails to load is fetched again after 1, 2, 4, 8 then 16 s, and the language picked in the Home Assistant profile is fetched at start-up with the page's. The visual editor's labels follow too.
+- Buttons follow the ha-* charter: an outline on a see-through face (no filled button), 18 px rounded text buttons, the main action of a block in its accent (Update location, Unlock) and Revoke / Send emergency in red, a light tint on hover only. Mini-card device tiles have the 10 px tile radius.
 
 ## 1.2.9 - 2026-11-27
 
