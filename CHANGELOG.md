@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.10 - 2026-12-10
+
+### Fixes
+- No more deprecation warnings on Home Assistant 2026.12 (#33). The location tracker no longer overrides the deprecated `battery_level` property (unsupported from 2027.7): the battery stays available as the `battery_level` attribute of the tracker and as the child's battery sensor. The phone and tablet devices are described without dict access to `DeviceInfo`, a dataclass since 2026.12 (unsupported from 2027.12); older Home Assistant versions keep working.
+
 ## 1.2.9 - 2026-11-27
 
 ### Fixes

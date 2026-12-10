@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Awaitable, Callable, Iterable
 from typing import Any
 
@@ -20,6 +21,13 @@ except ImportError:  # Home Assistant before 2025.3
     from homeassistant.helpers.entity_platform import AddEntitiesCallback as AddConfigEntryEntitiesCallback
 from .coordinator import ChildData, FamilyLinkConfigEntry, FamilyLinkCoordinator
 from .models import Device, DeviceLimits
+
+
+def device_info_keys() -> frozenset[str]:
+    """Keys DeviceInfo accepts: dataclass fields since Home Assistant 2026.12, TypedDict keys before."""
+    if dataclasses.is_dataclass(DeviceInfo):
+        return frozenset(field.name for field in dataclasses.fields(DeviceInfo))
+    return frozenset(DeviceInfo.__required_keys__ | DeviceInfo.__optional_keys__)
 
 
 class ChildEntity(CoordinatorEntity[FamilyLinkCoordinator]):
@@ -59,20 +67,21 @@ class DeviceEntity(ChildEntity):
         self.device_id = device_id
         self._attr_unique_id = f"{child_id}_{device_id}_{key}"
         device = self.device
-        info = DeviceInfo(
-            identifiers={(DOMAIN, device_id)},
-            name=device.name if device else device_id[:8],
-            configuration_url="https://familylink.google.com",
-        )
+        # Built from keyword arguments: DeviceInfo is a TypedDict before 2026.12, a dataclass since (no item access)
+        info: dict[str, Any] = {
+            "identifiers": {(DOMAIN, device_id)},
+            "name": device.name if device else device_id[:8],
+            "configuration_url": "https://familylink.google.com",
+        }
         if device and device.model:
             info["model"] = device.model
         # Linked to the child's device: by registry id since 2026.10 (via_device is deprecated), else by identifier
         parent_id = coordinator.child_device_ids.get(child_id)
-        if parent_id and "via_device_id" in DeviceInfo.__optional_keys__:
-            info["via_device_id"] = parent_id  # type: ignore[typeddict-unknown-key]
+        if parent_id and "via_device_id" in device_info_keys():
+            info["via_device_id"] = parent_id
         else:
             info["via_device"] = (DOMAIN, child_id)
-        self._attr_device_info = info
+        self._attr_device_info = DeviceInfo(**info)
 
     @property
     def device(self) -> Device | None:
