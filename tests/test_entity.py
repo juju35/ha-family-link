@@ -1,4 +1,4 @@
-"""Entities stay clear of the APIs Home Assistant 2026.12 deprecates (BaseTrackerEntity.battery_level, DeviceInfo as a dict)."""
+"""Entities avoid the APIs deprecated in HA 2026.12: BaseTrackerEntity.battery_level, DeviceInfo as a dict."""
 
 from __future__ import annotations
 
