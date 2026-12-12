@@ -118,11 +118,14 @@ export class FamilyLinkCardEditor extends HTMLElement {
     var entity = this._config.entity || children[0];
     var devices = this._hass.states[entity]?.attributes?.devices || [];
     var lang = flLang(this._hass, this._config);
-    var key = `${lang}|${devices.map((d) => d.id).join(',')}|${children.join(',')}`;
+    // The schema and the labels are translated: set again when they change too, e.g. once the language's translations
+    // have loaded after a first render in English, with a new label function so the field names follow
+    var t = FamilyLinkI18n[lang].editor;
+    var schema = flEditorSchema(t, devices, children);
+    var key = JSON.stringify([lang, schema, t]);
     if (key !== this._key) {
       this._key = key;
-      var t = FamilyLinkI18n[lang].editor;
-      this._form.schema = flEditorSchema(t, devices, children);
+      this._form.schema = schema;
       this._form.computeLabel = (field) => t[field.name] || field.name;
     }
     this._form.hass = this._hass;

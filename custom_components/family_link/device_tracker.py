@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.device_tracker import SourceType, TrackerEntity
+from homeassistant.const import ATTR_BATTERY_LEVEL
 
 from .coordinator import FamilyLinkCoordinator
 from .entity import ChildEntity, platform_setup
@@ -38,11 +39,6 @@ class ChildTracker(ChildEntity, TrackerEntity):
         return float(location.accuracy or 0) if location else 0.0
 
     @property
-    def battery_level(self) -> int | None:
-        location = self.child.location
-        return location.battery if location else None
-
-    @property
     def entity_picture(self) -> str | None:
         return self.child.member.photo
 
@@ -55,4 +51,7 @@ class ChildTracker(ChildEntity, TrackerEntity):
             "place": location.place_name,
             "address": location.place_address,
             "located_at": location.timestamp.isoformat() if location.timestamp else None,
+            # Kept for templates and automations: overriding battery_level is deprecated since Home Assistant
+            # 2026.12 (removed in 2027.7); the battery sensor of the child is the entity to use
+            ATTR_BATTERY_LEVEL: location.battery,
         }

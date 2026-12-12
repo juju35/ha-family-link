@@ -943,9 +943,9 @@ export class FamilyLinkCard extends HTMLElement {
 
       /* Device chips */
       .chips { display: flex; gap: 6px; }
-      .chip { flex: 1; min-width: 0; min-height: 44px; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--divider-color, rgba(127,127,127,.25)); background: rgba(127,127,127,.06); display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; }
+      .chip { flex: 1; min-width: 0; min-height: 44px; padding: 6px 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); background: transparent; color: var(--primary-text-color); display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; }
       .chip.all { flex: none; }
-      .chip.sel { border-color: rgba(52,168,83,.6); background: rgba(52,168,83,.10); }
+      .chip.sel { border-color: color-mix(in srgb, #34a853 60%, transparent); }
       .chip-ic { position: relative; display: flex; color: var(--secondary-text-color); }
       .chip.sel .chip-ic { color: var(--primary-text-color); }
       .chip-ic .ic { width: 16px; height: 16px; }
@@ -1050,20 +1050,22 @@ export class FamilyLinkCard extends HTMLElement {
       .bonus-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
       .bonus-txt b { font-size: 13px; font-weight: 500; }
       .bonus-txt small { font-size: 12px; color: #34a853; }
-      .btn { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--divider-color, rgba(127,127,127,.25)); background: rgba(127,127,127,.08); cursor: pointer; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-      .btn.red { color: #ea4335; border-color: rgba(234,67,53,.4); background: rgba(234,67,53,.07); }
-      .btn.blue { color: #4285f4; }
-      .btn.big { min-height: 48px; font-size: 15px; font-weight: 700; width: 100%; }
+      .btn { --bc: var(--primary-color, #4285f4); box-sizing: border-box; min-height: 40px; padding: 0 13px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); background: transparent; color: var(--primary-text-color); cursor: pointer; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+      /* Charter: outline buttons; the main action of a block in its accent (outline 60 %, text mixed), danger in red */
+      .btn.red { --bc: #ea4335; } .btn.blue { --bc: #4285f4; } .btn.green { --bc: #34a853; }
+      .btn.red, .btn.blue, .btn.green { border-color: color-mix(in srgb, var(--bc) 60%, transparent); color: color-mix(in srgb, var(--bc) 40%, var(--primary-text-color)); }
+      .btn.big { min-height: 48px; width: 100%; }
+      .btn:hover:not(:disabled), .act:hover:not(:disabled), .pchip:hover:not(:disabled), .qchip:hover, .chip:hover { background: color-mix(in srgb, var(--bc, var(--primary-color, #4285f4)) 8%, transparent); border-color: color-mix(in srgb, var(--bc, var(--primary-color, #4285f4)) 40%, transparent); }
       .btn:disabled, .act:disabled, .pchip:disabled { opacity: .5; cursor: default; }
       .addrow { display: flex; gap: 6px; align-items: center; }
-      .pchip { flex: 1; min-height: 40px; border-radius: 999px; border: 1px solid rgba(52,168,83,.4); background: rgba(52,168,83,.08); color: #34a853; font-size: 13px; font-weight: 500; cursor: pointer; }
-      .stepper { display: flex; align-items: center; border-radius: 999px; border: 1px solid var(--divider-color, rgba(127,127,127,.25)); background: rgba(127,127,127,.05); }
+      .pchip { --bc: #34a853; box-sizing: border-box; flex: 1; min-height: 40px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); background: transparent; color: color-mix(in srgb, var(--bc) 40%, var(--primary-text-color)); font-size: 13px; font-weight: 500; cursor: pointer; }
+      .stepper { display: flex; align-items: center; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); background: transparent; }
       .stepper button { width: 32px; height: 40px; border: none; background: transparent; color: var(--secondary-text-color); font-size: 16px; cursor: pointer; }
       .stepper .stepval { width: auto; min-width: 40px; color: #34a853; font-size: 13px; font-weight: 500; }
       .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .act { min-height: 56px; border-radius: 14px; border: 1px solid var(--divider-color, rgba(127,127,127,.25)); background: rgba(127,127,127,.07); font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
-      .act.ringing { border-color: rgba(66,133,244,.45); background: rgba(66,133,244,.09); }
-      .act.sos { color: #ea4335; border-color: rgba(234,67,53,.55); background: rgba(234,67,53,.07); font-weight: 700; animation: fl-sos 2s ease-out infinite; }
+      .act { box-sizing: border-box; min-height: 56px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); background: transparent; color: var(--primary-text-color); font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
+      .act.ringing { --bc: #4285f4; border-color: color-mix(in srgb, var(--bc) 60%, transparent); }
+      .act.sos { --bc: #ea4335; color: color-mix(in srgb, var(--bc) 40%, var(--primary-text-color)); border-color: color-mix(in srgb, var(--bc) 60%, transparent); animation: fl-sos 2s ease-out infinite; }
       .red { color: #ea4335; } .green { color: #34a853; } .blue { color: #4285f4; }
       .bellwrap { position: relative; display: flex; }
       .bellwave { position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(66,133,244,.5); animation: fl-wave-s 1.8s ease-out infinite; }
@@ -1088,7 +1090,7 @@ export class FamilyLinkCard extends HTMLElement {
       .lbl { font-size: 12px; color: var(--secondary-text-color); }
       textarea { resize: none; border-radius: 12px; border: 1px solid var(--divider-color, rgba(127,127,127,.3)); background: var(--secondary-background-color, rgba(127,127,127,.06)); color: var(--primary-text-color); padding: 10px; font: inherit; font-size: 14px; }
       .quick { display: flex; gap: 6px; flex-wrap: wrap; }
-      .qchip { min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--divider-color, rgba(127,127,127,.25)); background: transparent; color: var(--secondary-text-color); font-size: 12px; cursor: pointer; }
+      .qchip { min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); background: transparent; color: var(--secondary-text-color); font-size: 12px; cursor: pointer; }
       .opts { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 12px; background: var(--secondary-background-color, rgba(127,127,127,.06)); }
       .opt { display: flex; align-items: center; gap: 10px; padding: 6px; border: none; background: transparent; text-align: left; cursor: pointer; }
       .opt b { display: block; font-size: 13px; font-weight: 500; }
@@ -1096,8 +1098,8 @@ export class FamilyLinkCard extends HTMLElement {
       .box { width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--secondary-text-color); flex: none; box-sizing: border-box; }
       .box.on { border-color: #4285f4; background: #4285f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat; }
       .periods { display: flex; gap: 6px; align-items: center; }
-      .periods .pchip { flex: none; min-height: 32px; padding: 0 12px; color: var(--secondary-text-color); border-color: var(--divider-color, rgba(127,127,127,.25)); background: transparent; }
-      .periods .pchip.sel { color: #4285f4; border-color: rgba(66,133,244,.55); background: rgba(66,133,244,.12); }
+      .periods .pchip { --bc: #4285f4; flex: none; min-height: 32px; padding: 0 12px; color: var(--secondary-text-color); }
+      .periods .pchip.sel { color: color-mix(in srgb, var(--bc) 40%, var(--primary-text-color)); border-color: color-mix(in srgb, var(--bc) 60%, transparent); }
       .stats { margin-left: auto; font-size: 11px; color: var(--secondary-text-color); }
       .mapbox { position: relative; height: 300px; border-radius: 12px; overflow: hidden; background: var(--secondary-background-color, #1a1d23); }
       .mapbox ha-map { position: absolute; inset: 0; height: 100%; }
@@ -1123,7 +1125,7 @@ export class FamilyLinkCard extends HTMLElement {
       .mini-txt { flex: 1; min-width: 0; }
       .mini-txt .title { font-size: 15px; }
       .mini-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .mini-tile { background: var(--secondary-background-color, rgba(127,127,127,.08)); border-radius: 12px; padding: 8px; display: flex; align-items: center; gap: 10px; border: none; cursor: pointer; text-align: left; min-width: 0; }
+      .mini-tile { background: var(--secondary-background-color, rgba(127,127,127,.08)); border-radius: 10px; padding: 8px; display: flex; align-items: center; gap: 10px; border: none; cursor: pointer; text-align: left; min-width: 0; }
       .mini-tile .mini-phone { width: 18px; height: 32px; border-radius: 5px; }
       .mini-tile .mini-tablet { width: 34px; height: 24px; border-radius: 5px; }
       .mini-tile b { display: block; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

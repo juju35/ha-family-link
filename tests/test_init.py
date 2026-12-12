@@ -72,6 +72,8 @@ async def test_setup_creates_entities(hass: HomeAssistant, aioclient_mock) -> No
     assert hass.states.get("switch.pixel_8_lock").state == "off"
     assert hass.states.get("button.pixel_8_ring") is not None
     assert hass.states.get("sensor.alex_battery").state == "64"
+    # The battery stays an attribute of the tracker (no battery_level override, deprecated since 2026.12)
+    assert hass.states.get("device_tracker.alex").attributes["battery_level"] == 64
 
 
 def _resources(hass: HomeAssistant):
