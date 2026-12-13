@@ -91,7 +91,15 @@ async def test_card_is_added_to_the_dashboard_resources(hass: HomeAssistant, aio
 async def test_card_in_yaml_mode_is_loaded_on_every_page(hass: HomeAssistant, aioclient_mock, stub_frontend) -> None:
     assert await async_setup_component(hass, "lovelace", {"lovelace": {"mode": "yaml"}})
     await setup(hass, aioclient_mock)
-    assert stub_frontend.call_args[0][1].startswith("/family_link_frontend/family-link-card.js?v=")
+    urls = [call[0][1] for call in stub_frontend.call_args_list]
+    assert any(url.startswith("/family_link_frontend/family-link-card.js?v=") for url in urls)
+
+
+async def test_icon_set_is_loaded_on_every_page(hass: HomeAssistant, aioclient_mock, stub_frontend) -> None:
+    assert await async_setup_component(hass, "lovelace", {})
+    await setup(hass, aioclient_mock)
+    urls = [call[0][1] for call in stub_frontend.call_args_list]
+    assert any(url.startswith("/family_link_frontend/family-link-icons.js?v=") for url in urls)
 
 
 async def test_cached_data_on_transient_errors(hass: HomeAssistant, aioclient_mock) -> None:
