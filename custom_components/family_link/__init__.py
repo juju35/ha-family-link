@@ -49,6 +49,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Serve the cards and register the actions once."""
     await hass.http.async_register_static_paths([StaticPathConfig(FRONTEND_URL, str(CARD_PATH.parent), True)])
     await _async_register_card(hass)
+    # The Family Link icon set (family_link:logo), loaded on every page so that any icon field can use it
+    icons_path = CARD_PATH.parent / "family-link-icons.js"
+    icons_digest = await hass.async_add_executor_job(
+        lambda: hashlib.md5(icons_path.read_bytes(), usedforsecurity=False).hexdigest()[:8]
+    )
+    add_extra_js_url(hass, f"{FRONTEND_URL}/family-link-icons.js?v={icons_digest}")
     async_setup_services(hass)
     return True
 
