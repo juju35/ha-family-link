@@ -68,8 +68,8 @@ export function flSceneSvg(uid, st) {
   var x = tablet ? 146 : 142;
   return `<svg class="fl-scene" viewBox="0 0 200 80" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
     <defs><clipPath id="fl-clip-${uid}"><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="1.5"/></clipPath></defs>
-    <rect class="fl-shelf" x="96" y="60" width="104" height="3"/>
-    <g class="fl-box"><rect x="102" y="46" width="16" height="14" rx="2"/><rect class="fl-box-lid" x="104" y="48" width="12" height="3"/></g>
+    <rect class="fl-shelf" x="96" y="60" width="104" height="3"/><path d="M96 60h104" stroke="#fff" opacity=".42"/><path d="M104 63v6l7 -6m77 0v6l-7 -6" fill="none" stroke="#816145" stroke-width="1.8"/>
+    <g class="fl-box"><rect x="102" y="46" width="16" height="14" rx="2"/><rect class="fl-box-lid" x="104" y="48" width="12" height="3"/><path d="M105 54h10m-9 3h8" stroke="#fff" opacity=".66"/></g>
     <g class="fl-device${off ? ' dim' : ''}" transform="translate(${x} 60)">${body}${screen}</g>
     ${hourglass}
   </svg>`;
