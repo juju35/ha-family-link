@@ -1,7 +1,7 @@
 // ── family-link-card ─────────────────────────────────────────────────────────
 import { FL_APP_COLORS, FL_DEFAULTS, FL_SEVERITY, FL_STATUS } from "./i18n-helpers.js";
 import { flAgo, flClock, flDuration, flEsc, flIcon, flInDialog, flIsChild, flKm, flLang, flSchoolTag, flTextWidth, flTr, flWatchOutside } from "./helpers.js";
-import { flIsNight, flSceneSvg } from "./illustrated-header.js";
+import { fitScene, flIsNight, flSceneSvg } from "./illustrated-header.js";
 import { FamilyLinkI18n } from "./i18n/strings.js";
 
 export var flUid = 0;
@@ -186,6 +186,7 @@ export class FamilyLinkCard extends HTMLElement {
       t.classList.add('dot-only');
       if (title + (line || pill).getBoundingClientRect().width <= room) t.classList.remove('below');
     }
+    fitScene(this._root, '.htext :is(.title, .sub, .pill)', 0.5);
   }
 
   _compact() {
@@ -259,7 +260,7 @@ export class FamilyLinkCard extends HTMLElement {
     var label = t[`status_${status}`] || status;
     var night = flIsNight(this._hass, this._config);
     return `<div class="banner${night ? ' night' : ''}">
-      ${flSceneSvg(this._uid, this._sceneState(a, device, status))}<div class="ground" aria-hidden="true"></div>
+      ${flSceneSvg(this._uid, this._sceneState(a, device, status), night)}<div class="ground" aria-hidden="true"></div>
       <div class="htext"><div class="badge" style="--c:${s.color}" title="${flEsc(label)}" role="img" aria-label="${flEsc(label)}">${flIcon('kite')}</div>
       ${this._titles(a, t, status, title, sub)}</div>
       ${extra || ''}
@@ -879,11 +880,12 @@ export class FamilyLinkCard extends HTMLElement {
       .banner .pill { background: color-mix(in srgb, var(--c) 18%, rgba(255,255,255,.78)); color: color-mix(in srgb, var(--c) 45%, #0d2a45); }
       .banner.night .pill { background: color-mix(in srgb, var(--c) 30%, rgba(8,18,38,.55)); color: color-mix(in srgb, var(--c) 35%, #ffffff); }
       /* Illustrated header: 90 px, edge to edge, the text on the wall at left, the picture at right, a 10 px parquet strip */
-      .banner { position: relative; height: 90px; margin: -16px -16px 0; overflow: hidden; flex: none; container-type: inline-size; background: #fdf3e7; color: #0d2a45; --muted: #3b5b78; }
-      .banner.night { background: #2a2a36; color: #fff; --muted: rgba(255,255,255,.78); }
-      .banner .fl-scene { position: absolute; right: 0; bottom: 10px; height: 80px; width: min(200px, 66%); }
-      .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: repeating-linear-gradient(90deg, #c99a6b 0 38px, #b98a5c 38px 40px); box-shadow: inset 0 2px 0 #a97c50; }
-      .banner.night .ground { background: repeating-linear-gradient(90deg, #4a3a2c 0 38px, #3e3024 38px 40px); box-shadow: inset 0 2px 0 #5c4836; }
+      .banner { position: relative; height: 90px; margin: -16px -16px 0; overflow: hidden; flex: none; container-type: inline-size; background: linear-gradient(#fff, #fff) 0 calc(100% - 10px) / 100% 6px no-repeat, linear-gradient(#e3f1fb, #bcdcf2); color: #0d2a45; --muted: #3b5b78; }
+      .banner.night { background: linear-gradient(#55637f, #55637f) 0 calc(100% - 10px) / 100% 6px no-repeat, linear-gradient(#1f2e4a, #2b4066); color: #fff; --muted: rgba(255,255,255,.78); }
+      .banner .fl-scene { position: absolute; right: 0; bottom: 10px; width: 230px; height: 80px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); }
+      @container (max-width: 320px) { .banner .fl-scene { width: 172px; height: 60px; } }
+      .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: linear-gradient(#b98a5c, #b98a5c) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #dcb077 0 40px, #c79a5f 40px 41px); }
+      .banner.night .ground { background: linear-gradient(#6b5335, #6b5335) 0 0 / 100% 1px no-repeat, repeating-linear-gradient(90deg, #5b4630 0 40px, #4a3825 40px 41px); }
       .banner .htext { position: absolute; left: 0; top: 0; bottom: 10px; right: calc(min(200px, 66%) * .5 + 4px); display: flex; align-items: center; gap: 10px; padding: 0 8px 0 14px; min-width: 0; }
       .banner .badge { position: relative; background: rgba(255,255,255,.62); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent); }
       .banner.night .badge { background: rgba(255,255,255,.12); }
@@ -895,12 +897,7 @@ export class FamilyLinkCard extends HTMLElement {
       .banner.night .zoom:hover { background: rgba(255,255,255,.22); }
       .banner .school-tag { color: inherit; }
       @container (max-width: 260px) { .fl-scene { display: none; } .htext { right: 36px !important; } }
-      .fl-shelf { fill: #e5484d; opacity: .7; }
-      .night .fl-shelf { fill: #3c4558; opacity: 1; }
-      .fl-box rect { fill: #2f80ed; }
-      .fl-box .fl-box-lid { fill: #fff; opacity: .6; }
-      .night .fl-box rect { fill: #3a6fc4; }
-      .night .fl-box .fl-box-lid { opacity: .35; }
+      .fl-wood { fill: #a87447; } .night .fl-wood { fill: #7a5a40; }
       .fl-dev { fill: #22262b; }
       .night .fl-dev { fill: #15171c; stroke: #4a5266; stroke-width: .6; }
       .fl-notch { fill: #3a3f47; }
@@ -918,8 +915,8 @@ export class FamilyLinkCard extends HTMLElement {
       .fl-moon { fill: #c9d4ff; animation: fl-glow 3s ease-in-out infinite; }
       .fl-cap path { fill: #f5b400; stroke: #f5b400; }
       .fl-offline { fill: none; stroke: #9aa0a6; stroke-width: 1.2; }
-      .fl-glass { fill: none; stroke: #5f6b7a; stroke-width: 1.2; }
-      .night .fl-glass { stroke: #9aa3ae; }
+      .fl-glass { fill: rgba(223,241,251,.55); stroke: #5f6b7a; stroke-width: 1.2; }
+      .night .fl-glass { fill: rgba(223,241,251,.2); stroke: #aeb8c4; }
       .fl-sand { fill: #f5b400; }
       .fl-grain { stroke: #f5b400; stroke-width: .9; stroke-dasharray: 1.2 1.6; animation: fl-grain .6s linear infinite; }
       .mini-actions { display: flex; justify-content: flex-end; }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 - 2026-12-22
+
+### Features
+- The illustrated header is redrawn as the child's room, day and night: the fabric tent, stars on the wall, a low cupboard and a teddy bear.
+- The phone on its dock or the tablet and the hourglass are larger and stand on the cupboard; their apps, bedtime, school, lock and offline screens, the bar and the sand of the time left are kept, and so is the header's icon.
+- The picture fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 1.4.0 - 2026-12-22
 
 ### Features
