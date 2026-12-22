@@ -10,11 +10,43 @@ export function flIsNight(hass, config) {
   return !!hass?.themes?.darkMode;
 }
 
-// The header picture, 200 × 80, drawn from the right of the banner: a shelf in the child's room with a toy box,
-// the child's phone or tablet (apps, or the lock / bedtime / school screen) and an hourglass for the time left.
+// The child's room, day and night: stars on the wall, the fabric tent with its pennants, the low cupboard, two building
+// blocks and a teddy bear.
+export function flRoomSvg(night) {
+  const k = (day, dark) => (night ? dark : day);
+  const star = ([x, y]) => `<path d="M${x} ${y}l1.2 2.8l3 .3l-2.3 2l.7 3l-2.6 -1.6l-2.6 1.6l.7 -3l-2.3 -2l3 -.3Z"/>`;
+  return `<g fill="${k("#ffd257", "#ffe9a8")}">${[[230, 10], [258, 4], [296, 12], [318, 3], [372, 14], [398, 5], [420, 16], [276, 22]].map(star).join('')}</g>
+    <path d="M228 80L262 14L296 80Z" fill="${k("#fff6e6", "#b8a98c")}"/>
+    <path d="M228 80L262 14L268 26L252 80Z" fill="${k("#ff9d7a", "#a85f48")}"/>
+    <path d="M296 80L262 14L256 26L276 80Z" fill="${k("#ffb796", "#b87058")}"/>
+    <path d="M252 80L262 30L276 80Z" fill="${k("#6b4a3a", "#2e211a")}"/>
+    <path d="M258 8L272 34M266 8L252 34" stroke="${k("#a87447", "#6b4d35")}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M255 80L262 50L272 80Z" fill="#ffd257" opacity=".35"/>
+    <path d="M262 9l12 3l-12 4Z" fill="#3fb8e8"/>
+    <path d="M250 26Q262 34 276 28" stroke="#fff" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="254" cy="29" r="1.9" fill="#ff5f8a"/>
+    <circle cx="262" cy="31.5" r="1.9" fill="#ffc531"/>
+    <circle cx="270" cy="30.5" r="1.9" fill="#3fb8e8"/>
+    <rect x="308" y="58" width="112" height="4" fill="${k("#fff", "#aeb8c6")}" rx="1"/>
+    <rect x="312" y="62" width="104" height="18" fill="${k("#f3e6d3", "#59636f")}" rx="1"/>
+    <rect x="315" y="65" width="48" height="12" fill="#7cc4a4" rx="1"/>
+    <rect x="366" y="65" width="48" height="12" fill="#ffb48a" rx="1"/>
+    <circle cx="339" cy="71" r="1.5" fill="#fff"/>
+    <circle cx="390" cy="71" r="1.5" fill="#fff"/>
+    <circle cx="410" cy="52" r="6" fill="#ff7a90"/>
+    <circle cx="406" cy="46" r="2.6" fill="#ff7a90"/>
+    <circle cx="414" cy="46" r="2.6" fill="#ff7a90"/>
+    <circle cx="408" cy="51" r="0.9" fill="#24384f"/>
+    <circle cx="412" cy="51" r="0.9" fill="#24384f"/>
+    <rect x="302" y="68" width="11" height="12" fill="#ffc531" rx="1.5"/>
+    <rect x="304" y="57" width="11" height="11" fill="#ef5b4a" rx="1.5"/>`;
+}
+
+// The header picture, 230 × 80 (x 200 to 430), drawn from the right of the banner: the child's room and, on the cupboard,
+// the child's phone on its dock or tablet (apps, or the lock / bedtime / school screen) and an hourglass for the time left.
 // `st`: { kind: 'phone' | 'tablet', status, restricted, ratio (share of the day's time left, or null) }.
 // `uid` keeps each card's clip-path apart when several cards share a page.
-export function flSceneSvg(uid, st) {
+export function flSceneSvg(uid, st, night) {
   var tablet = st.kind === 'tablet';
   var active = !st.restricted && (st.status === 'tracked' || st.status === 'attention');
   var off = !st.restricted && !active;
@@ -59,18 +91,34 @@ export function flSceneSvg(uid, st) {
   var top = active ? (st.ratio === null || st.ratio === undefined ? 0.6 : Math.max(0, Math.min(1, st.ratio))) : 0;
   var th = (9 * top).toFixed(1);
   var bh = (8 * (1 - top) + 1.5).toFixed(1);
-  var hourglass = `<g transform="translate(176 47.5)">
+  var hourglass = `<g transform="translate(385 43.6) scale(1.15)"><rect class="fl-wood" x="-9" y="-13.2" width="18" height="2.4" rx=".8"/><rect class="fl-wood" x="-9" y="10.8" width="18" height="2.4" rx=".8"/>
       <path class="fl-glass" d="M-6 -12h12M-6 12h12M-5 -12q0 8 5 12q-5 4-5 12M5 -12q0 8-5 12q5 4 5 12"/>
       ${top > 0 ? `<path class="fl-sand" d="M${-(4 * top).toFixed(2)} ${(-1 - 9 * top).toFixed(2)}h${(8 * top).toFixed(2)}l${-(4 * top).toFixed(2)} ${th}z"/>` : ''}
       <path class="fl-sand" d="M-${(bh * 0.55).toFixed(2)} 10.5h${(bh * 1.1).toFixed(2)}l-${(bh * 0.55).toFixed(2)} -${bh}z"/>
       ${active ? '<path class="fl-grain" d="M0 0v10"/>' : ''}
     </g>`;
-  var x = tablet ? 146 : 142;
-  return `<svg class="fl-scene" viewBox="0 0 200 80" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
+  return `<svg class="fl-scene" viewBox="200 0 230 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
     <defs><clipPath id="fl-clip-${uid}"><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="1.5"/></clipPath></defs>
-    <rect class="fl-shelf" x="96" y="60" width="104" height="3"/><path d="M96 60h104" stroke="#fff" opacity=".42"/><path d="M104 63v6l7 -6m77 0v6l-7 -6" fill="none" stroke="#816145" stroke-width="1.8"/>
-    <g class="fl-box"><rect x="102" y="46" width="16" height="14" rx="2"/><rect class="fl-box-lid" x="104" y="48" width="12" height="3"/><path d="M105 54h10m-9 3h8" stroke="#fff" opacity=".66"/></g>
-    <g class="fl-device${off ? ' dim' : ''}" transform="translate(${x} 60)">${body}${screen}</g>
+    ${flRoomSvg(night)}
+    ${tablet ? '' : '<rect x="334" y="53.5" width="26" height="4.5" rx="2" fill="#59636f"/>'}
+    <g class="fl-device${off ? ' dim' : ''}" transform="${tablet ? 'translate(344 58) scale(1.2)' : 'translate(347 54.5) scale(1.12)'}">${body}${screen}</g>
     ${hourglass}
   </svg>`;
 }
+
+// The picture fades in right of the header's text, whatever its length and the card's width: --sf0 and --sf1 are where
+// the fade starts and ends in the picture. `limit`: the share of the picture the text may cover at most.
+export const fitScene = (root, text, limit) => {
+  const banner = root?.querySelector?.(".banner");
+  const box = banner?.querySelector?.(".fl-scene")?.getBoundingClientRect?.();
+  if (!box?.width || !banner.style?.setProperty) return;
+  let end = 0;
+  for (const n of banner.querySelectorAll(text)) {
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    end = Math.max(end, Math.min(n.getBoundingClientRect().right, range.getBoundingClientRect().right));
+  }
+  const from = Math.round(Math.min(Math.max(end - box.left - 4, 0), box.width * limit));
+  banner.style.setProperty("--sf0", `${from}px`);
+  banner.style.setProperty("--sf1", `${from + Math.round(box.width * 0.15)}px`);
+};
