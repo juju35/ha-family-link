@@ -1,11 +1,15 @@
 """Changing the parental controls is for administrators and automations."""
 
+from datetime import time
+
 import pytest
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import Unauthorized
 
 from custom_components.family_link.const import DOMAIN
+from custom_components.family_link.time import ScheduleTime
 
+from .data import CHILD
 from .test_init import setup
 
 PHONE = {"child": "Alex", "device": "Pixel 8"}
@@ -82,3 +86,17 @@ async def test_allowed(hass: HomeAssistant, aioclient_mock, hass_read_only_user,
     await hass.services.async_call(DOMAIN, "lock", PHONE, blocking=True, context=Context())
     await hass.services.async_call(DOMAIN, "ring", PHONE, blocking=True, context=other)
     await hass.services.async_call(DOMAIN, "refresh", {}, blocking=True, context=other)
+
+
+async def test_schedule_times_are_guarded(hass: HomeAssistant, aioclient_mock, hass_read_only_user) -> None:
+    """The time entities are disabled by default: the entity itself is called."""
+    entry = await setup(hass, aioclient_mock)
+    hass_read_only_user.groups = [await hass.auth.async_get_group("system-users")]
+    hass_read_only_user.invalidate_cache()
+    entity = ScheduleTime(entry.runtime_data, CHILD, "bedtime", "start", 5)
+    entity.hass = hass
+    entity.async_set_context(Context(user_id=hass_read_only_user.id))
+    before = len(aioclient_mock.mock_calls)
+    with pytest.raises(Unauthorized):
+        await entity.async_set_value(time(23, 0))
+    assert len(aioclient_mock.mock_calls) == before

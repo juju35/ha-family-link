@@ -250,3 +250,22 @@ test('the status pill is placed by measure: beside the whole title, else under t
   assert.match(html, /<div class="sub" title="Pixel 8 · 42 min left">Pixel 8 · 42 min left<\/div>/);
   assert.match(html, /<div class="pill-line"><span class="pill"/);
 });
+
+test('the controls are hidden from users who are not administrators', () => {
+  const device = { id: 'p1', name: 'Pixel 8', locked: true, restricted: 'locked', can_ring: true, bonus: 30, bonus_id: 'b1', bonus_remaining: 20 };
+  const attrs = { child_id: '1', devices: [device], school_mode: { active: false } };
+  const actions = (Card, hass) => {
+    const card = new Card();
+    card.setConfig({});
+    card._hass = hass;
+    const html = card._actions(attrs, device, en);
+    return [...html.matchAll(/data-action="([\w-]+)"/g)].map((m) => m[1]);
+  };
+  const user = (admin) => ({ locale: { language: 'en' }, user: { is_admin: admin } });
+  assert.deepEqual([...new Set(actions(FamilyLinkCard, user(false)))], ['ring', 'location']);
+  for (const hass of [user(true), { locale: { language: 'en' } }])
+    for (const action of ['revoke', 'school', 'bonus', 'unlock', 'ring', 'location', 'emergency']) assert.ok(actions(FamilyLinkCard, hass).includes(action), action);
+  // The mini-card's Unlock and the location popup's update follow the same rule.
+  assert.match(source, /device\?\.locked && flCanControl\(this\._hass\) \?/);
+  assert.match(source, /flCanControl\(this\._hass\) \? '<button class="btn blue" data-action="refresh-location">/);
+});

@@ -1,6 +1,6 @@
 // ── family-link-card ─────────────────────────────────────────────────────────
 import { FL_APP_COLORS, FL_DEFAULTS, FL_SEVERITY, FL_STATUS } from "./i18n-helpers.js";
-import { flAgo, flClock, flDuration, flEsc, flIcon, flInDialog, flIsChild, flKm, flLang, flSchoolTag, flTextWidth, flTr, flWatchOutside } from "./helpers.js";
+import { flAgo, flCanControl, flClock, flDuration, flEsc, flIcon, flInDialog, flIsChild, flKm, flLang, flSchoolTag, flTextWidth, flTr, flWatchOutside } from "./helpers.js";
 import { fitScene, flIsNight, flSceneSvg } from "./illustrated-header.js";
 import { FamilyLinkI18n } from "./i18n/strings.js";
 
@@ -441,6 +441,7 @@ export class FamilyLinkCard extends HTMLElement {
 
   _actions(a, device, t) {
     var presets = Array.isArray(this._config.bonus_presets) ? this._config.bonus_presets : FL_DEFAULTS.bonus_presets;
+    var admin = flCanControl(this._hass);
     var html = '';
     if (device.bonus_id && device.bonus) {
       var left = device.bonus_remaining ?? device.bonus;
@@ -449,19 +450,19 @@ export class FamilyLinkCard extends HTMLElement {
       html += `<div class="bonus"><span class="shine"></span>
         <span class="bonus-ring"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" class="ring-bg"/><circle cx="16" cy="16" r="14" class="ring-fg" style="stroke-dashoffset:${(88 * (1 - ratio)).toFixed(1)}"/></svg>${flIcon('gift')}</span>
         <div class="bonus-txt"><b>${flEsc(flTr(t, 'bonus_running', { n: device.bonus }))}</b><small>${flEsc(flTr(t, 'bonus_left', { n: left }))} · ${flEsc(flTr(t, 'bonus_until', { t: flClock(until, this._hass) }))}</small></div>
-        <button class="btn red" data-action="revoke" ${this._busy.revoke ? 'disabled' : ''}>${flEsc(t.revoke)}</button></div>`;
+        ${admin ? `<button class="btn red" data-action="revoke" ${this._busy.revoke ? 'disabled' : ''}>${flEsc(t.revoke)}</button>` : ''}</div>`;
     }
     html += this._schoolRow(a, t);
-    html += `<div class="addrow"><span class="label inline">${flEsc(t.add)}</span>
+    if (admin) html += `<div class="addrow"><span class="label inline">${flEsc(t.add)}</span>
       ${presets.map((m) => `<button class="pchip" data-action="bonus" data-minutes="${Number(m)}" aria-label="${flEsc(flTr(t, 'add_minutes', { n: m }))}" ${this._busy.bonus ? 'disabled' : ''}>+${Number(m)}</button>`).join('')}
       <span class="stepper"><button data-action="step" data-step="-15" aria-label="${flEsc(t.less)}">−</button><button class="stepval" data-action="bonus" data-minutes="custom" aria-label="${flEsc(flTr(t, 'add_minutes', { n: this._custom }))}">${this._custom}'</button><button data-action="step" data-step="15" aria-label="${flEsc(t.more)}">+</button></span></div>`;
     var locked = device.locked;
     var ringing = this._ringing[device.id] && this._ringing[device.id] > Date.now();
     html += `<div class="grid2">
-      <button class="act" data-action="${locked ? 'unlock' : 'lock'}" ${this._busy.lock ? 'disabled' : ''}><span class="${locked ? 'green' : 'red'}">${flIcon(locked ? 'unlock' : 'lock')}</span>${flEsc(locked ? t.unlock : t.lock)}</button>
+      ${admin ? `<button class="act" data-action="${locked ? 'unlock' : 'lock'}" ${this._busy.lock ? 'disabled' : ''}><span class="${locked ? 'green' : 'red'}">${flIcon(locked ? 'unlock' : 'lock')}</span>${flEsc(locked ? t.unlock : t.lock)}</button>` : ''}
       <button class="act ${ringing ? 'ringing' : ''}" data-action="ring" ${device.can_ring === false ? 'disabled' : ''}><span class="blue bellwrap">${ringing ? '<i class="bellwave"></i>' : ''}${flIcon('bell', ringing ? 'swing' : '')}</span>${flEsc(ringing ? t.ringing : t.ring)}</button>
       <button class="act" data-action="location"><span class="blue">${flIcon('pin')}</span>${flEsc(t.locate)}</button>
-      <button class="act sos" data-action="emergency"><span class="red">${flIcon('alert')}</span>${flEsc(t.emergency)}</button>
+      ${admin ? `<button class="act sos" data-action="emergency"><span class="red">${flIcon('alert')}</span>${flEsc(t.emergency)}</button>` : ''}
     </div>`;
     if ((a.devices || []).length > 1) html += `<div class="foot">${flEsc(flTr(t, 'actions_for', { device: device.name }))}</div>`;
     return `<div class="section actions">${html}</div>`;
@@ -485,7 +486,7 @@ export class FamilyLinkCard extends HTMLElement {
         : '';
     return `<div class="school ${on ? 'on' : ''}"><span class="school-ic">${flIcon('school', on ? 'bob' : '')}</span>
       <div class="school-txt"><b>${flEsc(t.school_mode)}</b>${sub ? `<small>${flEsc(sub)}</small>` : ''}</div>
-      <button class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="${flEsc(t.school_mode)}" data-action="school" ${this._busy.school ? 'disabled' : ''}><i></i></button></div>`;
+      ${flCanControl(this._hass) ? `<button class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="${flEsc(t.school_mode)}" data-action="school" ${this._busy.school ? 'disabled' : ''}><i></i></button>` : ''}</div>`;
   }
 
   // ── Events ────────────────────────────────────────────────────────────────
@@ -726,7 +727,7 @@ export class FamilyLinkCard extends HTMLElement {
         <div class="periods" role="group"></div>
         <div class="mapbox"><div class="map-msg"></div></div>
         <div class="replay"><span class="r-start"></span><input type="range" min="0" max="1000" value="1000" aria-label="time"><span class="r-end"></span></div>
-        <div class="pop-btns"><button class="btn blue" data-action="refresh-location"></button><button class="btn" data-action="history"></button></div>
+        <div class="pop-btns">${flCanControl(this._hass) ? '<button class="btn blue" data-action="refresh-location"></button>' : ''}<button class="btn" data-action="history"></button></div>
       </div>`;
       shell = layer.querySelector('.loc-pop');
       shell.querySelector('input[type=range]').addEventListener('input', (ev) => {
@@ -740,7 +741,8 @@ export class FamilyLinkCard extends HTMLElement {
     shell.querySelector('.periods').innerHTML =
       periods.map(([hours, label]) => `<button class="pchip ${Math.round(p.hours) === Math.round(hours) || (label === t.today && p.today) ? 'sel' : ''}" data-action="period" data-hours="${hours}">${flEsc(label)}</button>`).join('') +
       `<span class="stats">${flEsc(stats)}</span>`;
-    shell.querySelector('[data-action=refresh-location]').innerHTML = `${flIcon('refresh', p.refreshing ? 'spin' : '')}${flEsc(t.update_location)}`;
+    var update = shell.querySelector('[data-action=refresh-location]');
+    if (update) update.innerHTML = `${flIcon('refresh', p.refreshing ? 'spin' : '')}${flEsc(t.update_location)}`;
     shell.querySelector('[data-action=history]').innerHTML = `${flIcon('history')}${flEsc(t.open_history)}`;
     this._ensureMap(shell, a, t);
     if (!trace && !p.loading) this._loadTrace(a);

@@ -3,7 +3,7 @@
 ## 1.5.1 - 2026-12-23
 
 ### Fixes
-- The actions and entities that change the parental controls, or ask for the location, now need a Home Assistant administrator account. Automations keep working, and any user can still ring a device and refresh the data.
+- The actions and entities that change the parental controls, or ask for the location, now need a Home Assistant administrator account. Automations keep working, and any user can still ring a device and refresh the data. The cards hide the buttons a user can't use.
 
 ## 1.5.0 - 2026-12-22
 
