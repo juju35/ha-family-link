@@ -57,7 +57,7 @@ _LOGGER = logging.getLogger(__name__)
 BASE_URL = "https://kidsmanagement-pa.clients6.google.com/kidsmanagement/v1"
 ROTATE_URL = "https://accounts.google.com/RotateCookies"
 # Public key of the Family Link web app (sent by every browser that opens familylink.google.com)
-API_KEY = "AIzaSyAQb1gupaJhY3CXQy2xmTwJMcjmot3M2hw"
+API_KEY = "AIzaSyAQb1gupaJhY3CXQy2xmTwJMcjmot3M2hw"  # gitleaks:allow
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
