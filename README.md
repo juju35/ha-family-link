@@ -412,7 +412,7 @@ Python tests live in `tests/` (pytest, every API answer mocked: no network neede
 
 1. Bump the version in `custom_components/family_link/manifest.json`, `FAMILY_LINK_CARD_VERSION` in `src/family-link-card/card-picker.js` and `package.json`
 2. Add a `## <version>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-family-link/blob/main/CHANGELOG.md)
-3. Merge to `main`: the **Release** workflow creates the tag and the GitHub release with the changelog section as notes
+3. Merge to `main`, then run the **Release** workflow by hand (`gh workflow run release.yml`): it creates the tag and the GitHub release with the changelog section as notes
 
 ## Translations
 
