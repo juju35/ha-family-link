@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 import voluptuous as vol
@@ -14,6 +15,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
+from .access import require_admin
 from .const import (
     APP_MODES,
     ATTR_APP,
@@ -55,6 +57,9 @@ from .entity import guard_action
 from .schedule import KINDS, WEEKDAYS, parse_time, set_hours, set_quota, set_today, set_today_quota
 
 _LOGGER = logging.getLogger(__name__)
+
+# Open to every user: they neither lift a restriction nor give the location. The others are for administrators.
+OPEN_SERVICES = frozenset({SERVICE_REFRESH, SERVICE_RING})
 
 CHILD = vol.Required(ATTR_CHILD)
 DEVICE = vol.Optional(ATTR_DEVICE)
@@ -169,6 +174,16 @@ def resolve_device(hass: HomeAssistant, child: ChildData, value: str | None) -> 
     raise ServiceValidationError(
         translation_domain=DOMAIN, translation_key="unknown_device", translation_placeholders={"device": value}
     )
+
+
+def _admin_only(
+    hass: HomeAssistant, handler: Callable[[ServiceCall], Awaitable[ServiceResponse]]
+) -> Callable[[ServiceCall], Awaitable[ServiceResponse]]:
+    async def run(call: ServiceCall) -> ServiceResponse:
+        await require_admin(hass, call.context)
+        return await handler(call)
+
+    return run
 
 
 @callback
@@ -333,11 +348,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
         SERVICE_SET_DAILY_LIMIT: set_daily_limit,
     }
     for name, handler in handlers.items():
-        hass.services.async_register(DOMAIN, name, handler, SCHEMAS[name])
+        run = handler if name in OPEN_SERVICES else _admin_only(hass, handler)
+        hass.services.async_register(DOMAIN, name, run, SCHEMAS[name])
     hass.services.async_register(
         DOMAIN,
         SERVICE_REFRESH_LOCATION,
-        refresh_location,
+        _admin_only(hass, refresh_location),
         SCHEMAS[SERVICE_REFRESH_LOCATION],
         supports_response=SupportsResponse.OPTIONAL,
     )

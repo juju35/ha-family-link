@@ -34,9 +34,11 @@ class LockSwitch(DeviceEntity, SwitchEntity):
         return {"restricted": limits.restricted_now} if limits else {}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
+        await self._require_admin()
         await self._run(self.coordinator.client.lock(self.child_id, self.device_id), locked=True, override=7)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
+        await self._require_admin()
         await self._run(self.coordinator.client.unlock(self.child_id, self.device_id), locked=False, override=4)
 
     async def _run(self, coro: Any, **changes: Any) -> None:
@@ -61,10 +63,12 @@ class SchoolModeSwitch(ChildEntity, SwitchEntity):
         return school.payload(self.child_id) if school else {}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
+        await self._require_admin()
         if school := self.coordinator.school:
             await guard_action(school.async_enable(self.child_id), "school_mode")
 
     async def async_turn_off(self, **kwargs: Any) -> None:
+        await self._require_admin()
         if school := self.coordinator.school:
             await guard_action(school.async_disable(self.child_id), "school_mode")
 
@@ -101,7 +105,9 @@ class ScheduleSwitch(ChildEntity, SwitchEntity):
             await set_switch(self.coordinator, self.child, self.key, on)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
+        await self._require_admin()
         await self._set(True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
+        await self._require_admin()
         await self._set(False)

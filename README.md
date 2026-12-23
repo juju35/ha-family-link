@@ -256,6 +256,8 @@ action: family_link.refresh
 
 `child` takes the child's name or user id, one of its entities, or its Home Assistant device id (or the device id of one of its phones, which then also works as `device`).
 
+The actions and entities that change the controls or ask for the location are for Home Assistant **administrators** and your automations. Any user can still ring a device and refresh the data. A parent whose account is not an administrator needs that right, or a script started by an automation.
+
 Each action fires a `family_link_action` event (`action`, `child`, `child_name`, `device`, …) for your automations; the school mode fires `school_mode_on` and `school_mode_off`, with its `source` (`manual` or `pronote`).
 
 ### School mode
