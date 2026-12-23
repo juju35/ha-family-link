@@ -12,6 +12,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .access import require_admin
 from .api import FamilyLinkError
 from .const import DOMAIN
 
@@ -57,6 +58,10 @@ class ChildEntity(CoordinatorEntity[FamilyLinkCoordinator]):
     @property
     def available(self) -> bool:
         return super().available and self.child_id in self.coordinator.data.children
+
+    async def _require_admin(self) -> None:
+        """Before a change: the user who asked for it must be an administrator."""
+        await require_admin(self.hass, self._context)
 
 
 class DeviceEntity(ChildEntity):

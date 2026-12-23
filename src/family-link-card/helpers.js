@@ -8,6 +8,12 @@ export function flLang(hass, config) {
   return FamilyLinkI18n[lang] ? lang : 'en';
 }
 
+// Changing the controls and asking for the location are for administrators (the integration refuses the others): their
+// buttons are hidden from other users. True while hass.user is unknown.
+export function flCanControl(hass) {
+  return hass?.user?.is_admin !== false;
+}
+
 export function flTr(t, key, vars) {
   var text = t[key] ?? FamilyLinkI18n.en[key] ?? key;
   Object.keys(vars || {}).forEach((k) => {

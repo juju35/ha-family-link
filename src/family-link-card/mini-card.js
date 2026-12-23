@@ -1,6 +1,6 @@
 // ── family-link-mini-card ────────────────────────────────────────────────────
 import { FL_STATUS } from "./i18n-helpers.js";
-import { flDuration, flEsc, flIcon, flInDialog, flWatchOutside } from "./helpers.js";
+import { flCanControl, flDuration, flEsc, flIcon, flInDialog, flWatchOutside } from "./helpers.js";
 import { FamilyLinkCard } from "./card.js";
 
 export class FamilyLinkMiniCard extends FamilyLinkCard {
@@ -95,7 +95,7 @@ export class FamilyLinkMiniCard extends FamilyLinkCard {
     else if (device.remaining !== null && device.remaining !== undefined) line = `${flDuration(device.remaining, t)} ${t.left}`;
     else line = `${flDuration(device.used, t)} ${t.used_today}`;
     var parts = [line, place].filter(Boolean).join(' · ');
-    var unlock = device?.locked ? `<button class="btn green" data-action="unlock">${flEsc(t.unlock)}</button>` : '';
+    var unlock = device?.locked && flCanControl(this._hass) ? `<button class="btn green" data-action="unlock">${flEsc(t.unlock)}</button>` : '';
     if (this._config.illustration !== false) return `${this._banner(a, device, t, state, title, parts, this._detailButton(t))}${stale}${unlock ? `<div class="mini-actions">${unlock}</div>` : ''}`;
     return `<div class="compact-row">${this._miniDevice(device, t, true)}<div class="mini-txt">${this._titles(a, t, status, title, parts, device?.restricted ? `color:${s.color}` : '')}</div>${unlock}${this._detailButton(t)}</div>${stale}`;
   }

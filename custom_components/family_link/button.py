@@ -35,6 +35,7 @@ class BonusButton(DeviceEntity, ButtonEntity):
         self.minutes = minutes
 
     async def async_press(self) -> None:
+        await self._require_admin()
         await add_bonus(self.coordinator, self.child_id, self.device_id, self.minutes)
 
 
@@ -43,4 +44,5 @@ class RefreshLocationButton(ChildEntity, ButtonEntity):
         super().__init__(coordinator, child_id, "refresh_location")
 
     async def async_press(self) -> None:
+        await self._require_admin()
         await guard_action(self.coordinator.async_refresh_location(self.child_id), "location")

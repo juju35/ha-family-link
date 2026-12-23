@@ -38,4 +38,5 @@ class WeeklyQuotaNumber(ChildEntity, NumberEntity):
         return quota[1] if quota else None
 
     async def async_set_native_value(self, value: float) -> None:
+        await self._require_admin()
         await set_quota(self.coordinator, self.child, [self.day], int(value))

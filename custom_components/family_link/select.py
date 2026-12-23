@@ -28,6 +28,7 @@ class CallsTextsSelect(ChildEntity, SelectEntity):
         return next((name for name, level in CONTACT_LEVELS.items() if level == self.child.contacts), None)
 
     async def async_select_option(self, option: str) -> None:
+        await self._require_admin()
         level = CONTACT_LEVELS[option]
         await guard_action(self.coordinator.client.set_contacts_level(self.child_id, level), "calls_texts")
         self.child.contacts = level

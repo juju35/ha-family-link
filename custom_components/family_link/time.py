@@ -49,6 +49,7 @@ class ScheduleTime(ChildEntity, TimeEntity):
         return time(hour, minute)
 
     async def async_set_value(self, value: time) -> None:
+        await self._require_admin()
         hours = (value.hour, value.minute)
         start, end = (hours, None) if self.edge == "start" else (None, hours)
         await set_hours(self.coordinator, self.child, self.kind, [self.day], start, end)
