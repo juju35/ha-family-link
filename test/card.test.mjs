@@ -269,3 +269,27 @@ test('the controls are hidden from users who are not administrators', () => {
   assert.match(source, /device\?\.locked && flCanControl\(this\._hass\) \?/);
   assert.match(source, /flCanControl\(this\._hass\) \? '<button class="btn blue" data-action="refresh-location">/);
 });
+
+test('an attribute the card does not show writes nothing', () => {
+  const card = new FamilyLinkCard();
+  let writes = 0;
+  const main = {};
+  Object.defineProperty(main, 'innerHTML', { set: () => writes++ });
+  card._root = { querySelector: (s) => (s === '.main' ? main : null), querySelectorAll: () => [] };
+  card._renderFull = (a) => `<div>${a.minutes}</div>`;
+  card._compact = () => false;
+  const update = (attributes, state = 'on') => {
+    card._state = () => ({ state, attributes: { family_link: true, ...attributes } });
+    card._render();
+  };
+  card._config = {};
+  card._hass = { states: {}, language: 'en' };
+  update({ minutes: 5 });
+  update({ minutes: 5, read_at: 'later' });
+  assert.equal(writes, 1, 'the same content: not written again');
+  update({ minutes: 6 });
+  assert.equal(writes, 2, 'another content: written');
+  update({ minutes: 6 }, 'unavailable');
+  update({ minutes: 6 });
+  assert.equal(writes, 4, 'back from unavailable: written');
+});
