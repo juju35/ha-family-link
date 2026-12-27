@@ -3,6 +3,7 @@ import { FL_APP_COLORS, FL_DEFAULTS, FL_SEVERITY, FL_STATUS } from "./i18n-helpe
 import { flAgo, flCanControl, flClock, flDuration, flEsc, flIcon, flInDialog, flIsChild, flKm, flLang, flSchoolTag, flTextWidth, flTr, flWatchOutside } from "./helpers.js";
 import { fitScene, flIsNight, flSceneSvg } from "./illustrated-header.js";
 import { FamilyLinkI18n } from "./i18n/strings.js";
+import { rcMorph } from "./in-place-redraw.js";
 
 export var flUid = 0;
 
@@ -145,22 +146,33 @@ export class FamilyLinkCard extends HTMLElement {
     var main = this._root.querySelector('.main');
     if (!state) {
       this._html = null;
-      main.innerHTML = `<div class="empty">${flIcon('kite')}<span>${flEsc(t.no_entity)}</span></div>`;
+      rcMorph(main, `<div class="empty">${flIcon('kite')}<span>${flEsc(t.no_entity)}</span></div>`);
       return;
     }
     var a = state.attributes || {};
     if (state.state === 'unavailable' || !a.family_link) {
       this._html = null;
-      main.innerHTML = `${this._header(a, null, t, state)}<div class="empty">${flIcon('offline')}<span>${flEsc(t.unavailable)}</span></div>`;
+      rcMorph(main, `${this._header(a, null, t, state)}<div class="empty">${flIcon('offline')}<span>${flEsc(t.unavailable)}</span></div>`);
       return;
     }
     var html = this._compact() ? this._renderCompact(a, t, state) : this._renderFull(a, t, state);
     // The same content again (an attribute the card does not show): left as it is.
     var changed = html !== this._html;
     this._html = html;
-    if (changed) main.innerHTML = html;
+    if (changed) rcMorph(main, html);
     if (this._popup) this._renderPopup();
     if (changed) this._fitPill();
+  }
+
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
+  _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = '';
+    this._fitHeight = this.offsetHeight;
   }
 
   // The status pill, measured after each render and on a new width (in every language): it sits on the title's row,
@@ -168,7 +180,7 @@ export class FamilyLinkCard extends HTMLElement {
   // of its own under the subtitle (.below), the title whole on its row (cut only when it does not fit alone). When the
   // lines do not fit in the banner above the floor, or the label does not fit its line, the pill shows its dot alone
   // (.dot-only): beside the title when the whole title leaves it room, else under the subtitle.
-  _fitPill() {
+  _measurePill() {
     for (const t of this._root?.querySelectorAll?.('.titles') || []) {
       const row = t.querySelector('.title-row');
       const pill = row?.querySelector(':scope > .pill');

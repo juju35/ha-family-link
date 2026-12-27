@@ -15,7 +15,7 @@ const context = {
   customElements: { get: (name) => defined[name], define: (name, cls) => (defined[name] = cls) },
   window: {},
   navigator: { language: 'en' },
-  document: { addEventListener() {}, removeEventListener() {} },
+  document: { addEventListener() {}, removeEventListener() {}, createElement: () => ({}) },
   setInterval: () => 1,
   clearInterval() {},
   setTimeout: () => 1,
@@ -241,9 +241,9 @@ test('the status pill is placed by measure: beside the whole title, else under t
   // Its dot alone on a card of 200 px or less
   assert.match(css, /@container fl-card \(max-width: 200px\) \{ \.pill \{ padding: 4px; \} \.pill \.pt \{ display: none; \} \}/);
   // Measured: the whole title, the room on its row, the line under the subtitle and the banner's floor
-  const fit = FamilyLinkCard.prototype._fitPill.toString();
+  const fit = FamilyLinkCard.prototype._measurePill.toString();
   for (const part of ['flTextWidth(name)', "classList.add('below')", "classList.add('dot-only')", "querySelector('.ground')", 'tx.scrollWidth <= tx.clientWidth'])
-    assert.ok(fit.includes(part), `_fitPill measures ${part}`);
+    assert.ok(fit.includes(part), `_measurePill measures ${part}`);
   // The subtitle keeps one line, its whole text in its tooltip
   const card = Object.create(FamilyLinkCard.prototype);
   const html = card._titles({}, en, 'tracked', 'Alex', 'Pixel 8 · 42 min left', '');
