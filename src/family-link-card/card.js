@@ -144,17 +144,23 @@ export class FamilyLinkCard extends HTMLElement {
     var state = this._state();
     var main = this._root.querySelector('.main');
     if (!state) {
+      this._html = null;
       main.innerHTML = `<div class="empty">${flIcon('kite')}<span>${flEsc(t.no_entity)}</span></div>`;
       return;
     }
     var a = state.attributes || {};
     if (state.state === 'unavailable' || !a.family_link) {
+      this._html = null;
       main.innerHTML = `${this._header(a, null, t, state)}<div class="empty">${flIcon('offline')}<span>${flEsc(t.unavailable)}</span></div>`;
       return;
     }
-    main.innerHTML = this._compact() ? this._renderCompact(a, t, state) : this._renderFull(a, t, state);
+    var html = this._compact() ? this._renderCompact(a, t, state) : this._renderFull(a, t, state);
+    // The same content again (an attribute the card does not show): left as it is.
+    var changed = html !== this._html;
+    this._html = html;
+    if (changed) main.innerHTML = html;
     if (this._popup) this._renderPopup();
-    this._fitPill();
+    if (changed) this._fitPill();
   }
 
   // The status pill, measured after each render and on a new width (in every language): it sits on the title's row,
