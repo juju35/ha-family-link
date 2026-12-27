@@ -15,7 +15,7 @@ const context = {
   customElements: { get: (name) => defined[name], define: (name, cls) => (defined[name] = cls) },
   window: {},
   navigator: { language: 'en' },
-  document: { addEventListener() {}, removeEventListener() {} },
+  document: { addEventListener() {}, removeEventListener() {}, createElement: () => ({}) },
   setInterval: () => 1,
   clearInterval() {},
   setTimeout: () => 1,
