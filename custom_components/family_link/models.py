@@ -504,6 +504,20 @@ class Schedule:
     quotas: dict[int, tuple[str, int]] = field(default_factory=dict)  # weekday -> (slot_id, minutes)
     bedtime_today: bool | None = None  # weekly switch, the day's slot and today's override together
     school_today: bool | None = None
+    bedtime_yesterday: bool | None = None  # the same for the day before: last night's window runs past midnight
+    school_yesterday: bool | None = None
+    day: date | None = None  # what "today" was when Google answered
+
+    def is_off(self, kind: str, day: date) -> bool:
+        """Bedtime or school time is known to be off on that day; unknown is not off."""
+        bedtime = kind == "bedtime"
+        if self.day and day == self.day:
+            state = self.bedtime_today if bedtime else self.school_today
+        elif self.day and day == self.day - timedelta(days=1):
+            state = self.bedtime_yesterday if bedtime else self.school_yesterday
+        else:
+            state = self.bedtime_on if bedtime else self.school_on
+        return state is False
 
     def bedtime_code(self, weekday: int) -> str:
         """Id of the weekday's bedtime slot (what a bedtime override of that day names)."""
@@ -590,14 +604,22 @@ def parse_time_limit(data: Any, today: date) -> Schedule:
         for row in rows:
             if isinstance(row, list) and len(row) >= 4 and isinstance(row[0], str) and isinstance(row[3], int):
                 schedule.quotas[row[1]] = (row[0], row[3])
-    weekday = today.isoweekday()
+    schedule.day = today
+    schedule.bedtime_today, schedule.school_today = _day_state(schedule, body, today)
+    schedule.bedtime_yesterday, schedule.school_yesterday = _day_state(schedule, body, today - timedelta(days=1))
+    return schedule
+
+
+def _day_state(schedule: Schedule, body: list, day: date) -> tuple[bool | None, bool | None]:
+    """Bedtime and school time on or off that day: its latest override, else the weekly switch and the day's slots."""
+    weekday = day.isoweekday()
     bedtime_slot = schedule.bedtime_code(weekday)
-    day_slots = schedule.bedtime.get(weekday, [])
-    bedtime_today = bool(schedule.bedtime_on) and any(s.enabled for s in day_slots)
-    day_school = schedule.school.get(weekday, [])
-    school_today = bool(schedule.school_on) and any(s.enabled for s in day_school)
-    # Today's overrides pile up: the latest one made today of each kind wins
-    midnight = int(dt_util.as_utc(dt_util.start_of_local_day(today)).timestamp() * 1000)
+
+    def weekly(switch: bool | None, slots: list[Slot]) -> bool | None:
+        return None if switch is None else switch and any(s.enabled for s in slots)
+
+    # The overrides pile up: the latest one of each kind made since that day began wins
+    midnight = int(dt_util.as_utc(dt_util.start_of_local_day(day)).timestamp() * 1000)
     latest: dict[str, tuple[int, bool]] = {}
     for row in _walk(body):
         if not _is_override(row) or row[2] != 9 or not isinstance(row[-1], list) or int(row[1]) < midnight:
@@ -612,6 +634,16 @@ def parse_time_limit(data: Any, today: date) -> Schedule:
             kind = "school"
         if kind and (kind not in latest or int(row[1]) > latest[kind][0]):
             latest[kind] = (int(row[1]), payload[0] == 2)
-    schedule.bedtime_today = latest["bedtime"][1] if "bedtime" in latest else bedtime_today
-    schedule.school_today = latest["school"][1] if "school" in latest else school_today
-    return schedule
+    return (
+        latest["bedtime"][1] if "bedtime" in latest else weekly(schedule.bedtime_on, schedule.bedtime.get(weekday, [])),
+        latest["school"][1] if "school" in latest else weekly(schedule.school_on, schedule.school.get(weekday, [])),
+    )
+
+
+def drop_disabled_windows(limits: dict[str, DeviceLimits], schedule: Schedule) -> None:
+    """appliedTimeLimits lists the day's windows as enabled even with bedtime or school time off: drop those."""
+    for device in limits.values():
+        if device.bedtime and schedule.is_off("bedtime", device.bedtime.start.date()):
+            device.bedtime = None
+        if device.schooltime and schedule.is_off("schooltime", device.schooltime.start.date()):
+            device.schooltime = None

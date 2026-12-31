@@ -14,7 +14,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, weekday_name
 from .entity import guard_action
-from .models import Schedule
+from .models import Schedule, drop_disabled_windows
 
 if TYPE_CHECKING:
     from .coordinator import ChildData, FamilyLinkCoordinator
@@ -85,6 +85,7 @@ async def set_today(
         action = client.school_time_today(child_id, on, start, end, weekday, schedule.school_policy)
         await guard_action(action, kind)
         schedule.school_today = on
+    drop_disabled_windows(child.limits, schedule)  # shown at once, as the switch
     if refresh:
         await _done(coordinator)
 

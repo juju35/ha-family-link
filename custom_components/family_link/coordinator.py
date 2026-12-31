@@ -50,7 +50,7 @@ from .const import (
     STATUS_SEVERITY,
     STATUS_TRACKED,
 )
-from .models import AppsUsage, DeviceLimits, Location, Member, Schedule
+from .models import AppsUsage, DeviceLimits, Location, Member, Schedule, drop_disabled_windows
 
 if TYPE_CHECKING:
     from .school_mode import SchoolMode
@@ -253,6 +253,8 @@ class FamilyLinkCoordinator(DataUpdateCoordinator[FamilyLinkData]):
                 setattr(child, name, value)
             child.fetched[name] = now
             child.errors.pop(name, None)
+        if child.schedule:
+            drop_disabled_windows(child.limits, child.schedule)
 
     def _keep_cached(self, data: FamilyLinkData, err: Exception, now: datetime) -> FamilyLinkData:
         if not data.children:
