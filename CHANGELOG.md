@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.5.4 - 2026-12-31
+
+### Fixes
+- Devices are no longer shown as blocked during the hours of a bedtime or school time that is switched off, every week or for today only. The bedtime and school time sensors, the time left and the next restriction follow. After midnight, last night's bedtime follows what was set for that night (#50).
 
 ### Performance
 - The JavaScript files of the release are minified: they are about a quarter smaller, so dashboards download and read them faster. Nothing else changes.
