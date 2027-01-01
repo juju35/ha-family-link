@@ -12,6 +12,6 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "acorn": "8.19.0"
+    "acorn": "8.19.2"
   }
 }
