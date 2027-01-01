@@ -9,6 +9,7 @@ export var FL_DEFAULTS = {
   trace_hours: 24,
   bonus_presets: [15, 30, 60],
   illustration: true,
+  animations: true,
   illustration_theme: 'auto',
 };
 

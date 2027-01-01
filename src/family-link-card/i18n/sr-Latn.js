@@ -104,6 +104,7 @@ export default {
     trace_hours: 'Podrazumevano prikazana ruta (sati)',
     language: 'Jezik',
     lang_auto: 'Automatski',
+    animations: 'Animacije',
     illustration: 'Ilustrovano zaglavlje',
     illustration_theme: 'Tema ilustracije',
     theme_auto: 'Automatski (prati temu)',

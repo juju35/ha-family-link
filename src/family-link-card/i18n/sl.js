@@ -104,6 +104,7 @@ export default {
     trace_hours: 'Privzeto prikazana pot (ure)',
     language: 'Jezik',
     lang_auto: 'Samodejno',
+    animations: 'Animacije',
     illustration: 'Ilustrirana glava',
     illustration_theme: 'Tema ilustracije',
     theme_auto: 'Samodejno (sledi temi)',

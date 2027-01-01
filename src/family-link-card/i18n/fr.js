@@ -104,6 +104,7 @@ export default {
     trace_hours: 'Trajet affiché par défaut (heures)',
     language: 'Langue',
     lang_auto: 'Automatique',
+    animations: 'Animations',
     illustration: 'En-tête illustré',
     illustration_theme: 'Thème de l’illustration',
     theme_auto: 'Automatique (suit le thème)',

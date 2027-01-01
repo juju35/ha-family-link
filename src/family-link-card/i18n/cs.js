@@ -104,6 +104,7 @@ export default {
     trace_hours: 'Výchozí zobrazená trasa (hodiny)',
     language: 'Jazyk',
     lang_auto: 'Automaticky',
+    animations: 'Animace',
     illustration: 'Ilustrované záhlaví',
     illustration_theme: 'Motiv ilustrace',
     theme_auto: 'Automaticky (podle motivu)',

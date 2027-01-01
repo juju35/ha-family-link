@@ -104,6 +104,7 @@ export default {
     trace_hours: 'Маршрут по подразбиране (часове)',
     language: 'Език',
     lang_auto: 'Автоматично',
+    animations: 'Анимации',
     illustration: 'Илюстрирана заглавка',
     illustration_theme: 'Тема на илюстрацията',
     theme_auto: 'Автоматично (следва темата)',

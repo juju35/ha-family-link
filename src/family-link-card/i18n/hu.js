@@ -104,6 +104,7 @@ export default {
     trace_hours: 'Alapértelmezett útvonal (óra)',
     language: 'Nyelv',
     lang_auto: 'Automatikus',
+    animations: 'Animációk',
     illustration: 'Illusztrált fejléc',
     illustration_theme: 'Az illusztráció témája',
     theme_auto: 'Automatikus (a témát követi)',

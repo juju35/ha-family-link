@@ -72,6 +72,7 @@ export function flEditorSchema(t, devices, children) {
         { name: 'show_actions', selector: { boolean: {} } },
         { name: 'show_location', selector: { boolean: {} } },
         { name: 'illustration', selector: { boolean: {} } },
+        { name: 'animations', selector: { boolean: {} } },
         {
           name: 'illustration_theme',
           selector: {
