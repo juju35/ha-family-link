@@ -104,6 +104,7 @@ export default {
     trace_hours: 'Rutt som visas som standard (timmar)',
     language: 'Språk',
     lang_auto: 'Automatiskt',
+    animations: 'Animationer',
     illustration: 'Illustrerad rubrik',
     illustration_theme: 'Illustrationens tema',
     theme_auto: 'Automatiskt (följer temat)',

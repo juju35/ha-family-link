@@ -104,6 +104,7 @@ export default {
     trace_hours: 'Noklusējuma maršruts (stundas)',
     language: 'Valoda',
     lang_auto: 'Automātiski',
+    animations: 'Animācijas',
     illustration: 'Ilustrēta galvene',
     illustration_theme: 'Ilustrācijas tēma',
     theme_auto: 'Automātiski (atbilstoši tēmai)',

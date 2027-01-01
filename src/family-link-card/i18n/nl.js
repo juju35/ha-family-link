@@ -104,6 +104,7 @@ export default {
     trace_hours: 'Standaard getoonde route (uren)',
     language: 'Taal',
     lang_auto: 'Automatisch',
+    animations: 'Animaties',
     illustration: 'Geïllustreerde koptekst',
     illustration_theme: 'Thema van de illustratie',
     theme_auto: 'Automatisch (volgt het thema)',

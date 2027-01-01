@@ -104,6 +104,7 @@ export default {
     trace_hours: 'Rute vist som standard (timer)',
     language: 'Sprog',
     lang_auto: 'Automatisk',
+    animations: 'Animationer',
     illustration: 'Illustreret overskrift',
     illustration_theme: 'Illustrationens tema',
     theme_auto: 'Automatisk (følger temaet)',

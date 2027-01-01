@@ -104,6 +104,7 @@ export default {
     trace_hours: 'Προεπιλεγμένη διαδρομή (ώρες)',
     language: 'Γλώσσα',
     lang_auto: 'Αυτόματα',
+    animations: 'Κινούμενα σχέδια',
     illustration: 'Εικονογραφημένη κεφαλίδα',
     illustration_theme: 'Θέμα εικονογράφησης',
     theme_auto: 'Αυτόματο (ακολουθεί το θέμα)',

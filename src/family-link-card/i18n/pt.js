@@ -104,6 +104,7 @@ export default {
     trace_hours: 'Percurso mostrado por omissão (horas)',
     language: 'Idioma',
     lang_auto: 'Automático',
+    animations: 'Animações',
     illustration: 'Cabeçalho ilustrado',
     illustration_theme: 'Tema da ilustração',
     theme_auto: 'Automático (segue o tema)',

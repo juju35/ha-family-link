@@ -104,6 +104,7 @@ export default {
     trace_hours: 'Traseu afișat implicit (ore)',
     language: 'Limbă',
     lang_auto: 'Automat',
+    animations: 'Animații',
     illustration: 'Antet ilustrat',
     illustration_theme: 'Tema ilustrației',
     theme_auto: 'Automat (urmează tema)',
